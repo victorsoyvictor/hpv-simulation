@@ -7,16 +7,71 @@ on:
 
 jobs:
   build-and-test:
-    name: Build & test (Ubuntu / g++)
+    name: Build static cluster binaries & test (Ubuntu / g++)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
+      # Static link so the shipped binaries run on the Sisifo cluster
+      # (Ubuntu Server 16.04 / glibc 2.23, Sandy Bridge x86-64) with no library deps.
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=ON
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=Release
+          -DBUILD_TESTS=ON
+          -DHPV_STATIC_BINARIES=ON
 
       - name: Build
         run: cmake --build build --parallel
 
       - name: Test
         run: ctest --test-dir build --output-on-failure
+
+      # Confirm each shipped binary is truly static (no dynamic deps) and actually runs
+      # one realization end-to-end — this is what proves it will start on old glibc.
+      - name: Verify binaries are static
+        run: |
+          set -e
+          for bin in baseline caida danes resiliencia; do
+            exe="build/scenarios/$bin/hpv_$bin"
+            echo "== $exe =="
+            file "$exe"
+            if ldd "$exe" 2>&1 | grep -qv 'not a dynamic executable'; then
+              echo "ERROR: $exe is not fully static"; ldd "$exe"; exit 1
+            fi
+          done
+
+      - name: Smoke run (one realization)
+        run: |
+          set -e
+          build/scenarios/baseline/hpv_baseline data/small.pro smoke.sol
+          test -s smoke.sol && echo "smoke.sol produced ($(wc -c < smoke.sol) bytes)"
+
+      # One artifact per scenario, so each executor can be downloaded on its own.
+      - name: Upload hpv_baseline
+        uses: actions/upload-artifact@v4
+        with:
+          name: hpv_baseline-linux-x86_64-static
+          path: build/scenarios/baseline/hpv_baseline
+          if-no-files-found: error
+
+      - name: Upload hpv_caida
+        uses: actions/upload-artifact@v4
+        with:
+          name: hpv_caida-linux-x86_64-static
+          path: build/scenarios/caida/hpv_caida
+          if-no-files-found: error
+
+      - name: Upload hpv_danes
+        uses: actions/upload-artifact@v4
+        with:
+          name: hpv_danes-linux-x86_64-static
+          path: build/scenarios/danes/hpv_danes
+          if-no-files-found: error
+
+      - name: Upload hpv_resiliencia
+        uses: actions/upload-artifact@v4
+        with:
+          name: hpv_resiliencia-linux-x86_64-static
+          path: build/scenarios/resiliencia/hpv_resiliencia
+          if-no-files-found: error
