@@ -1,0 +1,2 @@
+/Library/Developer/CommandLineTools/usr/bin/ar qc libmylib.a CMakeFiles/mylib.dir/Reloj.cpp.o CMakeFiles/mylib.dir/aleatorio.cpp.o CMakeFiles/mylib.dir/Random/ran088.cpp.o CMakeFiles/mylib.dir/Random/md5.cpp.o CMakeFiles/mylib.dir/Random/ranclass.cpp.o CMakeFiles/mylib.dir/Utiles.cpp.o CMakeFiles/mylib.dir/DiskIO.cpp.o
+/Library/Developer/CommandLineTools/usr/bin/ranlib libmylib.a

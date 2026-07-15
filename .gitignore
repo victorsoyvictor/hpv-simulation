@@ -1,0 +1,17 @@
+# Build output
+/build/
+*.o
+*.obj
+*.a
+*.exe
+
+# Simulation output
+*.sol
+net_*
+*_500.error
+
+# Editor / OS / tooling
+.DS_Store
+.vscode/
+.idea/
+.claude/
