@@ -50,10 +50,11 @@ metrics are computed downstream, not in C++).
 
 ## Notes for maintainers
 
-- The legacy per-scenario folders (`Baseline progreso/`, `Danes/`, `Caida/`, `Resilencia/`,
-  `MSM/`, …) are left untouched and are **not** part of this build. `core/` was seeded from
-  `Baseline progreso/` (the canonical baseline) with `Resilencia/`'s error-checked
-  `Soluciona()` folded in.
+- `core/` was seeded from the original `Baseline progreso/` scenario (the canonical
+  baseline) with `Resilencia/`'s error-checked `Soluciona()` folded in. The old
+  per-scenario folders (`Danes/`, `Caida/`, `Resilencia/`, `MSM/`, …) have been removed;
+  their behavior now lives entirely in the four `VaccinationPolicy` implementations. See
+  the initial commit for the full refactor history.
 - Bug fixes applied in the shared core (search `BUGFIX` in `core/Problema.cpp`): men-count
   reset per realization, per-age-group LR in infection seeding, reachable `PesoEdades`
   middle band, inclusive-`TiraRangoInt` OOB read, `existe500Error` return, `CuentaPersonas`
