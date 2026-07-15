@@ -26,6 +26,21 @@ add_subdirectory(scenarios/caida)
 add_subdirectory(scenarios/danes)
 add_subdirectory(scenarios/resiliencia)
 
+# The scenario executables are shipped as the work-packet binary to the Sisifo
+# distributed cluster (Ubuntu Server 16.04 / glibc 2.23, Sandy Bridge x86-64). Fully
+# static linking makes each binary self-contained, so it runs on any client node
+# regardless of the glibc/libstdc++ installed there. Enabled in CI; OFF for local dev
+# (macOS has no static libc, so this is Linux-only on purpose).
+option(HPV_STATIC_BINARIES "Statically link the scenario executables for the cluster" OFF)
+if(HPV_STATIC_BINARIES)
+    if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        message(FATAL_ERROR "HPV_STATIC_BINARIES is only supported on Linux (the cluster target)")
+    endif()
+    foreach(tgt hpv_baseline hpv_caida hpv_danes hpv_resiliencia)
+        target_link_options(${tgt} PRIVATE -static -static-libgcc -static-libstdc++)
+    endforeach()
+endif()
+
 # gtest suite.
 option(BUILD_TESTS "Build the gtest suite" ON)
 if(BUILD_TESTS)
