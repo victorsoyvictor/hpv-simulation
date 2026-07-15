@@ -2321,13 +2321,13 @@ bool CProblema::GuardaEstadoInicialRedParaGrafoWeb(bool valida)
         cadena += "auxiliares={"+ entero_a_texto(m_numero_de_nodos) +
         "," + TipoBase_a_texto (m_grado_medio) +
         "," + entero_a_texto (m_pesos) +
-        "," + entero_a_texto((unsigned int)m_reloj.segundos_transcurridos()) +
+        "," + entero_a_texto((unsigned int)0) + // was elapsed wall-clock secs; constant for reproducible, CRC-stable output
         ","  + TipoBase_a_texto( k_network ) +
         "," +  entero_a_texto( tot_hombres - mojigatos + tot_mujeres - mojigatas ) +
         "," +  entero_a_texto( tot_hombres  ) +
         "," +  entero_a_texto( tot_mujeres );
         cadena += "}; ";
-        cadena += tiempoEjec + entero_a_texto((unsigned int)m_reloj.segundos_transcurridos()) + "\n";
+        cadena += tiempoEjec + entero_a_texto((unsigned int)0) + "\n"; // was elapsed wall-clock secs; constant for reproducible, CRC-stable output
         crc.InsertaCRCASCII(cadena);
     }
 
@@ -2443,7 +2443,11 @@ bool CProblema::GuardaSimulacion(bool valida)
     }
     cadena += "}};";
     cadena += "auxiliares={";
-    cadena += entero_a_texto((unsigned int)m_reloj.segundos_transcurridos());
+    // Elapsed wall-clock seconds used to go here, but it is folded into the CRC below,
+    // making the .sol (and its checksum) differ between machines/runs of different speed.
+    // Emit a constant so same-seed runs are byte-identical and the CRC checksums the
+    // simulation RESULT, not how long the node took. Timing still goes to stdout.
+    cadena += "0";
     cadena += "};";
     crc.InsertaCRCASCII(cadena);
 
